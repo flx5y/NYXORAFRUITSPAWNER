@@ -1,0 +1,104 @@
+-- NYXORA FRUIT EQUIP
+-- Roblox Delta | Static GUI
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "NYXORA"
+gui.ResetOnSpawn = false
+gui.Parent = game:GetService("CoreGui")
+
+local main = Instance.new("Frame")
+main.Parent = gui
+main.Size = UDim2.fromOffset(320, 230)
+main.Position = UDim2.new(.5,-160,.5,-115)
+main.BackgroundColor3 = Color3.fromRGB(17,12,25)
+main.BorderSizePixel = 0
+
+Instance.new("UICorner",main).CornerRadius = UDim.new(0,12)
+
+local stroke = Instance.new("UIStroke",main)
+stroke.Color = Color3.fromRGB(155,85,220)
+stroke.Thickness = 1.5
+
+local function label(text,y,height,size,color)
+    local obj = Instance.new("TextLabel")
+    obj.Parent = main
+    obj.Size = UDim2.new(1,-20,0,height)
+    obj.Position = UDim2.fromOffset(10,y)
+    obj.BackgroundTransparency = 1
+    obj.Text = text
+    obj.TextColor3 = color
+    obj.Font = Enum.Font.GothamBold
+    obj.TextSize = size
+    return obj
+end
+
+label("✦ NYXORA",12,35,25,Color3.fromRGB(210,155,255))
+label("FRUIT INVENTORY SYSTEM",47,20,10,Color3.fromRGB(165,135,190))
+
+local input = Instance.new("TextBox")
+input.Parent = main
+input.Position = UDim2.fromOffset(20,82)
+input.Size = UDim2.new(1,-40,0,42)
+input.BackgroundColor3 = Color3.fromRGB(37,27,49)
+input.PlaceholderText = "Type fruit name here..."
+input.Text = ""
+input.TextColor3 = Color3.new(1,1,1)
+input.PlaceholderColor3 = Color3.fromRGB(160,140,175)
+input.Font = Enum.Font.Gotham
+input.TextSize = 14
+input.ClearTextOnFocus = false
+Instance.new("UICorner",input).CornerRadius = UDim.new(0,8)
+
+local button = Instance.new("TextButton")
+button.Parent = main
+button.Position = UDim2.fromOffset(20,140)
+button.Size = UDim2.new(1,-40,0,42)
+button.BackgroundColor3 = Color3.fromRGB(112,55,165)
+button.Text = "✦ SPAWN FRUIT"
+button.TextColor3 = Color3.new(1,1,1)
+button.Font = Enum.Font.GothamBold
+button.TextSize = 14
+Instance.new("UICorner",button).CornerRadius = UDim.new(0,8)
+
+local status = label("SYSTEM READY",193,20,11,Color3.fromRGB(195,150,225))
+
+button.MouseButton1Click:Connect(function()
+    local name = input.Text:lower():gsub("^%s*(.-)%s*$","%1")
+
+    if name == "" then
+        status.Text = "ENTER A FRUIT NAME"
+        return
+    end
+
+    local backpack = player:FindFirstChild("Backpack")
+    local character = player.Character
+
+    local found
+
+    for _,container in ipairs({backpack,character}) do
+        if container then
+            for _,tool in ipairs(container:GetChildren()) do
+                if tool:IsA("Tool") and tool.Name:lower():find(name,1,true) then
+                    found = tool
+                    break
+                end
+            end
+        end
+        if found then break end
+    end
+
+    if found and backpack then
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+        if humanoid then
+            humanoid:EquipTool(found)
+            status.Text = "EQUIPPED: "..found.Name
+        end
+    else
+        status.Text = "NOT FOUND IN BACKPACK"
+    end
+end)
+
+Instance.new("UIDragDetector",main)
